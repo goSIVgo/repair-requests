@@ -1,18 +1,15 @@
+version: '3.8'
+
 services:
   app:
     image: laravelsail/php84-composer:latest
     container_name: repair_app
-    working_dir: /var/www/html
-    volumes:
-      - .:/var/www/html
     ports:
       - "8080:80"
-    networks:
-      - repair-network
-    extra_hosts:
-      - host.docker.internal:host-gateway
+    volumes:
+      - .:/var/www/html
+    working_dir: /var/www/html
     command: php artisan serve --host=0.0.0.0 --port=80
-
-networks:
-  repair-network:
-    driver: bridge
+    environment:
+      - DB_CONNECTION=sqlite
+      - DB_DATABASE=/var/www/html/database/database.sqlite
