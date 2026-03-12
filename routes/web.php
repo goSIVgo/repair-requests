@@ -6,12 +6,10 @@ use App\Http\Controllers\WorkerController;
 use App\Http\Controllers\RequestController;
 use App\Models\User;
 
-// Главная — редирект на логин
 Route::get('/', function () {
     return redirect('/login');
 });
 
-// Логин
 Route::get('/login', function () {
     $users = User::all();
     return view('login', compact('users'));
@@ -26,31 +24,29 @@ Route::post('/login', function (\Illuminate\Http\Request $request) {
     return back();
 });
 
-// Выход
 Route::post('/logout', function () {
     auth()->logout();
     return redirect('/login');
 })->name('logout');
 
-// Защищённые маршруты (только для авторизованных)
 Route::middleware('auth')->group(function () {
     
-    // Дашборд в зависимости от роли
     Route::get('/dashboard', function () {
         if (auth()->user()->role === 'dispatcher') {
-            return app(DispatcherController::class)->index();
+            return app(DispatcherController::class)->showRequests(request());
         } else {
             return app(WorkerController::class)->index();
         }
     })->name('dashboard');
 
-    // Создание заявки (доступно всем)
     Route::get('/requests/create', [RequestController::class, 'create'])->name('requests.create');
     Route::post('/requests', [RequestController::class, 'store'])->name('requests.store');
 
-    // Диспетчер
     Route::prefix('dispatcher')->name('dispatcher.')->group(function () {
-        Route::get('/requests', [DispatcherController::class, 'index'])->name('requests')
+        Route::get('/requests', [DispatcherController::class, 'showRequests'])->name('requests')
+            ->middleware('check.role:dispatcher');
+        
+        Route::get('/filter', [DispatcherController::class, 'filter'])->name('filter')
             ->middleware('check.role:dispatcher');
         
         Route::post('/requests/{request}/assign', [DispatcherController::class, 'assign'])->name('assign')
@@ -60,7 +56,6 @@ Route::middleware('auth')->group(function () {
             ->middleware('check.role:dispatcher');
     });
 
-    // Мастер
     Route::prefix('worker')->name('worker.')->group(function () {
         Route::get('/requests', [WorkerController::class, 'index'])->name('requests')
             ->middleware('check.role:worker');
