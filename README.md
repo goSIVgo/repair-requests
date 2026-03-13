@@ -62,7 +62,7 @@
 ---
 
 # Структура проекта
-
+```
 repair-requests/
 ├── app/
 │ ├── Http/
@@ -101,7 +101,7 @@ repair-requests/
 ├── PROMPTS.md # история запросов к AI
 ├── race_test.sh # скрипт для проверки гонки (опционально)
 └── README.md # этот файл
-
+```
 
 # Защита от гонки (race condition)
 --------------
