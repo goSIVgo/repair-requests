@@ -3,10 +3,13 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Request extends Model
 {
+    use HasFactory;
+
     protected $table = 'requests';
 
     protected $fillable = [
@@ -19,7 +22,8 @@ class Request extends Model
     ];
 
     protected $casts = [
-        'status' => 'string',
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime',
     ];
 
     public const STATUS_NEW = 'new';
@@ -27,6 +31,17 @@ class Request extends Model
     public const STATUS_IN_PROGRESS = 'in_progress';
     public const STATUS_DONE = 'done';
     public const STATUS_CANCELED = 'canceled';
+
+    public static function getStatuses(): array
+    {
+        return [
+            self::STATUS_NEW,
+            self::STATUS_ASSIGNED,
+            self::STATUS_IN_PROGRESS,
+            self::STATUS_DONE,
+            self::STATUS_CANCELED,
+        ];
+    }
 
     public function assignedWorker(): BelongsTo
     {
