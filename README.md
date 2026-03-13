@@ -65,42 +65,47 @@
 ```
 repair-requests/
 ├── app/
-│ ├── Http/
-│ │ ├── Controllers/
-│ │ │ ├── DispatcherController.php
-│ │ │ ├── RequestController.php
-│ │ │ └── WorkerController.php
-│ │ └── Middleware/
-│ │ └── CheckRole.php
-│ └── Models/
-│ ├── Request.php
-│ └── User.php
+│   ├── Http/
+│   │   ├── Controllers/
+│   │   │   ├── DispatcherController.php
+│   │   │   ├── RequestController.php
+│   │   │   └── WorkerController.php
+│   │   └── Middleware/
+│   │       └── CheckRole.php
+│   └── Models/
+│       ├── Request.php
+│       └── User.php
 ├── database/
-│ ├── factories/
-│ │ ├── RequestFactory.php # для тестов
-│ │ └── UserFactory.php # для тестов
-│ ├── migrations/ # структура БД
-│ ├── seeders/ # тестовые данные
-│ └── database.sqlite # БД проекта
+│   ├── factories/
+│   │   ├── RequestFactory.php      # для тестов
+│   │   └── UserFactory.php          # для тестов
+│   ├── migrations/                   # структура БД
+│   ├── seeders/                       # тестовые данные
+│   └── database.sqlite                # БД проекта
+├── public/
+│   └── images/
+│       └── background.webp            # фон для страницы входа
 ├── resources/
-│ └── views/
-│ ├── dispatcher/
-│ │ └── index.blade.php
-│ ├── worker/
-│ │ └── index.blade.php
-│ ├── create-request.blade.php
-│ └── login.blade.php
+│   └── views/
+│       ├── dispatcher/
+│       │   └── index.blade.php
+│       ├── worker/
+│       │   └── index.blade.php
+│       ├── create-request.blade.php
+│       └── login.blade.php
 ├── routes/
-│ └── web.php # все маршруты
+│   └── web.php                         # все маршруты
 ├── tests/
-│ └── Feature/
-│ └── RaceConditionTest.php # тест защиты от гонки
+│   └── Feature/
+│       ├── DispatcherTest.php          # тесты диспетчера (3 теста)
+│       ├── RaceConditionTest.php       # тест защиты от гонки
+│       └── RequestCreationTest.php     # тест создания заявки (3 теста)
 ├── .env.example
 ├── docker-compose.yml
-├── DECISIONS.md # архитектурные решения
-├── PROMPTS.md # история запросов к AI
-├── race_test.sh # скрипт для проверки гонки (опционально)
-└── README.md # этот файл
+├── DECISIONS.md                         # архитектурные решения (7 пунктов)
+├── PROMPTS.md                            # история запросов к AI
+├── race_test.sh                           # скрипт для проверки гонки (опционально)
+└── README.md                              # этот файл
 ```
 
 # Защита от гонки (race condition)
