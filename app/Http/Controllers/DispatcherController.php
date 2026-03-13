@@ -8,33 +8,29 @@ use Illuminate\Http\Request as HttpRequest;
 
 class DispatcherController extends Controller
 {
-    public function showRequests(HttpRequest $request)
+    public function showRequests(HttpRequest $request = null)
     {
-        // Получаем статус из GET-параметра, по умолчанию 'all'
+        if (!$request) {
+            $request = new HttpRequest();
+        }
+
         $status = $request->get('status', 'all');
-        
-        // Базовый запрос с мастером
+
         $query = Request::with('assignedWorker');
-        
-        // Применяем фильтр, если выбран конкретный статус
+
         if ($status !== 'all') {
             $query->where('status', $status);
         }
-        
-        // Получаем отфильтрованные заявки
+
         $requests = $query->get();
-        
-        // Все мастера для выпадающего списка
         $workers = User::where('role', 'worker')->get();
-        
+
         return view('dispatcher.index', compact('requests', 'workers', 'status'));
     }
 
     public function filter(HttpRequest $request)
     {
         $status = $request->get('status', 'all');
-        
-        // Редирект на маршрут dispatcher.requests с параметром status
         return redirect()->route('dispatcher.requests', ['status' => $status]);
     }
 
@@ -42,16 +38,30 @@ class DispatcherController extends Controller
     {
         $requestModel = Request::findOrFail($id);
         $workerId = $request->worker_id;
-
-        if ($requestModel->status === 'new' && $workerId) {
+        
+        // Проверяем, существует ли мастер с таким ID и имеет ли он роль worker
+        $workerExists = User::where('id', $workerId)
+            ->where('role', 'worker')
+            ->exists();
+        
+        // Проверяем статус заявки и существование мастера
+        if ($requestModel->status === 'new' && $workerId && $workerExists) {
             $requestModel->update([
                 'assigned_to' => $workerId,
                 'status' => 'assigned'
             ]);
             return redirect()->back()->with('success', 'Заявка назначена мастеру');
         }
-
-        return redirect()->back()->with('error', 'Не удалось назначить заявку');
+        
+        // Если мастер не найден или статус неподходящий
+        $errorMessage = 'Не удалось назначить заявку';
+        if (!$workerExists) {
+            $errorMessage = 'Выбранный мастер не найден';
+        } elseif ($requestModel->status !== 'new') {
+            $errorMessage = 'Заявку можно назначить только в статусе "Новая"';
+        }
+        
+        return redirect()->back()->with('error', $errorMessage);
     }
 
     public function cancel($id)
