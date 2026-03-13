@@ -41,9 +41,7 @@
 | Сидоров Сидор     | мастер     |
 
 Вход: просто выбери нужного пользователя из списка.
-
 ---
-
 # Что умеет приложение
 --------------------
 ▸ Авторизованные пользователи (диспетчер и мастера) могут создавать заявки:
@@ -86,6 +84,43 @@
 
 ```bash
 docker exec -it repair_app php artisan test --filter RaceConditionTest
+## Структура проекта
 
----
-
+repair-requests/
+├── app/
+│ ├── Http/
+│ │ ├── Controllers/
+│ │ │ ├── DispatcherController.php
+│ │ │ ├── RequestController.php
+│ │ │ └── WorkerController.php
+│ │ └── Middleware/
+│ │ └── CheckRole.php
+│ └── Models/
+│ ├── Request.php
+│ └── User.php
+├── database/
+│ ├── factories/
+│ │ ├── RequestFactory.php # для тестов
+│ │ └── UserFactory.php # для тестов
+│ ├── migrations/ # структура БД
+│ ├── seeders/ # тестовые данные
+│ └── database.sqlite # БД проекта
+├── resources/
+│ └── views/
+│ ├── dispatcher/
+│ │ └── index.blade.php
+│ ├── worker/
+│ │ └── index.blade.php
+│ ├── create-request.blade.php
+│ └── login.blade.php
+├── routes/
+│ └── web.php # все маршруты
+├── tests/
+│ └── Feature/
+│ └── RaceConditionTest.php # тест защиты от гонки
+├── .env.example
+├── docker-compose.yml
+├── DECISIONS.md # архитектурные решения
+├── PROMPTS.md # история запросов к AI
+├── race_test.sh # скрипт для проверки гонки (опционально)
+└── README.md # этот файл
